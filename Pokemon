@@ -1,0 +1,119 @@
+import random
+
+# ---------------- CLASES ----------------
+class Entrenador:
+    def __init__(self, nombre):
+        self.nombre = nombre
+
+class Pokemon:
+    def __init__(self, nombre):
+        self.nombre = nombre
+        self.max_ataque = random.randint(20, 100)
+        self.vida_max = random.randint(150, 400)
+        self.vida_actual = self.vida_max
+
+    def recuperar(self):
+        self.vida_actual = self.vida_max
+
+# ---------------- VARIABLES GLOBALES ----------------
+entrenador1 = None
+pokemon1 = None
+entrenador2 = None
+pokemon2 = None
+ganadas = 0
+perdidas = 0
+
+# ---------------- FUNCIONES ----------------
+def crearEntrenadorPokemon(num):
+    global entrenador1, pokemon1, entrenador2, pokemon2
+    nombre_entrenador = input(f"Ingrese el nombre del Entrenador {num}: ")
+    nombre_pokemon = input(f"Ingrese el nombre del Pokemon {num}: ")
+
+    if num == 1:
+        entrenador1 = Entrenador(nombre_entrenador)
+        pokemon1 = Pokemon(nombre_pokemon)
+        print(f"\nTu pokemon {pokemon1.nombre} ha sido creado con {pokemon1.vida_max} de vida y {pokemon1.max_ataque} de ataque máximo.\n")
+    else:
+        entrenador2 = Entrenador(nombre_entrenador)
+        pokemon2 = Pokemon(nombre_pokemon)
+        print(f"\nEl pokemon rival {pokemon2.nombre} ha sido creado con {pokemon2.vida_max} de vida y {pokemon2.max_ataque} de ataque máximo.\n")
+
+def valorDeAtaque(num):
+    if num == 1:
+        return random.randint(0, pokemon1.max_ataque)
+    else:
+        return random.randint(0, pokemon2.max_ataque)
+
+def defender(num, ataque):
+    dado = random.randint(1, 6)
+    if dado == 6:
+        print("¡El ataque fue bloqueado por completo!")
+        ataque = 0
+
+    if num == 1:
+        pokemon1.vida_actual -= ataque
+        if pokemon1.vida_actual < 0:
+            pokemon1.vida_actual = 0
+        return pokemon1.vida_actual
+    else:
+        pokemon2.vida_actual -= ataque
+        if pokemon2.vida_actual < 0:
+            pokemon2.vida_actual = 0
+        return pokemon2.vida_actual
+
+# ---------------- PROGRAMA PRINCIPAL ----------------
+def main():
+    global ganadas, perdidas
+
+    print("=== Bienvenido al Juego de Batalla Pokemon ===")
+    crearEntrenadorPokemon(1)  # Crear entrenador y pokemon del jugador
+
+    while True:
+        print("\nMenú:")
+        print("P - Pelear")
+        print("F - Finalizar")
+        opcion = input("Elija una opción: ").upper()
+
+        if opcion == "F":
+            print("\n=== JUEGO FINALIZADO ===")
+            print(f"Entrenador: {entrenador1.nombre}")
+            print(f"Pokemon: {pokemon1.nombre}")
+            print(f"Ataque Máximo: {pokemon1.max_ataque}")
+            print(f"Vida Máxima: {pokemon1.vida_max}")
+            print(f"Batallas Ganadas: {ganadas}")
+            print(f"Batallas Perdidas: {perdidas}")
+            break
+
+        elif opcion == "P":
+            # Recuperar vida antes de la pelea
+            pokemon1.recuperar()
+            crearEntrenadorPokemon(2)
+            pokemon2.recuperar()
+
+            print("\n=== ¡Comienza la Batalla! ===")
+            turno = 1  # Empieza el jugador
+            while pokemon1.vida_actual > 0 and pokemon2.vida_actual > 0:
+                if turno == 1:
+                    ataque = valorDeAtaque(1)
+                    print(f"\n{pokemon1.nombre} ataca con {ataque} de daño.")
+                    vida = defender(2, ataque)
+                    print(f"El pokemon {pokemon2.nombre} ahora tiene {vida} de vida.")
+                    turno = 2
+                else:
+                    ataque = valorDeAtaque(2)
+                    print(f"\n{pokemon2.nombre} ataca con {ataque} de daño.")
+                    vida = defender(1, ataque)
+                    print(f"Tu pokemon {pokemon1.nombre} ahora tiene {vida} de vida.")
+                    turno = 1
+
+            if pokemon1.vida_actual <= 0:
+                print(f"\n¡{entrenador2.nombre} y su pokemon {pokemon2.nombre} GANARON!")
+                perdidas += 1
+            else:
+                print(f"\n¡{entrenador1.nombre} y su pokemon {pokemon1.nombre} GANARON!")
+                ganadas += 1
+        else:
+            print("Opción no válida, intente de nuevo.")
+
+# ---------------- EJECUTAR ----------------
+main()
